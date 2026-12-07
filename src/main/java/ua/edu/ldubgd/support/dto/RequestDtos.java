@@ -41,6 +41,10 @@ public final class RequestDtos {
 
     public record Summary(long id, String title, RequestStatus status, Instant createdAt) {}
 
+    public record StatusCount(RequestStatus status, long count) {}
+
+    public record Dashboard(List<StatusCount> counts, List<Summary> recent, long total) {}
+
     public record Item(long id, long itemId, String name, String unit, int quantity) {}
 
     public record Event(RequestStatus status, String actorRole, String note, Instant occurredAt) {}

@@ -2,6 +2,8 @@ package ua.edu.ldubgd.support.domain;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "request_events")
@@ -17,6 +19,7 @@ public class RequestEvent {
     private Account actor;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     private RequestStatus status;
 
     private String note;

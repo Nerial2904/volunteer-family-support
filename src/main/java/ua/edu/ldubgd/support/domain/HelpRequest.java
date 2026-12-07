@@ -3,6 +3,8 @@ package ua.edu.ldubgd.support.domain;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.Locale;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "help_requests")
@@ -22,6 +24,7 @@ public class HelpRequest {
     private String description;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     private RequestStatus status;
 
     private Instant createdAt;

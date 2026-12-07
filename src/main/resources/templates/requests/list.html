@@ -30,13 +30,9 @@
   <p class="count" th:text="${'Знайдено заявок: ' + results.totalElements}">Знайдено заявок</p>
   <p class="panel empty" th:if="${results.empty}">За цими умовами заявок немає.</p>
   <ul class="result-list" th:unless="${results.empty}">
-    <li class="panel request-card" th:each="entry : ${results.content}">
-      <div>
-        <p class="record-meta" th:text="${'Заявка №' + entry.id + ' · ' + #temporals.format(entry.createdAt, 'dd.MM.yyyy', 'Europe/Kyiv')}"></p>
-        <h2><a th:href="@{/requests/{id}(id=${entry.id})}" th:text="${entry.title}"></a></h2>
-      </div>
-      <span th:replace="~{layout :: badge(${entry.status})}"></span>
-    </li>
+    <th:block th:each="entry : ${results.content}">
+      <li th:replace="~{layout :: requestCard(${entry})}"></li>
+    </th:block>
   </ul>
   <nav class="pagination" aria-label="Сторінки заявок" th:if="${results.totalPages > 1 || results.number > 0}">
     <a class="button secondary small" th:if="${results.hasPrevious()}" th:href="@{/requests(page=${results.number - 1},q=${q},status=${selectedStatus})}">Попередня</a>

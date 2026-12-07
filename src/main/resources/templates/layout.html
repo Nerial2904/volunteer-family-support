@@ -12,6 +12,7 @@
   <div class="shell topbar-inner">
     <a class="brand" th:href="@{/}" aria-label="Поруч, головна"><span class="brand-icon" aria-hidden="true">П</span> Поруч</a>
     <nav th:if="${viewer != null}" aria-label="Головна навігація">
+      <a th:href="@{/dashboard}">Кабінет</a>
       <a th:href="@{/requests}">Заявки</a>
       <a th:href="@{/catalog}">Каталог</a>
     </nav>
@@ -27,6 +28,13 @@
   <p class="feedback warning" role="alert" th:if="${warning != null}" th:text="${warning}"></p>
 </div>
 <span th:fragment="badge(status)" class="badge" th:classappend="${status.style}" th:text="${status.label}">На перевірці</span>
+<li th:fragment="requestCard(entry)" class="panel request-card">
+  <div>
+    <p class="record-meta" th:text="${'Заявка №' + entry.id + ' · ' + #temporals.format(entry.createdAt, 'dd.MM.yyyy', 'Europe/Kyiv')}"></p>
+    <h2><a th:href="@{/requests/{id}(id=${entry.id})}" th:text="${entry.title}"></a></h2>
+  </div>
+  <span th:replace="~{layout :: badge(${entry.status})}"></span>
+</li>
 <footer th:fragment="footer" class="page-footer">
   <div class="shell footer-inner"><strong>Поруч</strong><span>Демонстраційний проєкт із веброзробки</span></div>
 </footer>

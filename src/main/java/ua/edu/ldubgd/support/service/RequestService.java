@@ -3,6 +3,8 @@ package ua.edu.ldubgd.support.service;
 import static ua.edu.ldubgd.support.domain.RequestStatus.*;
 
 import java.time.Clock;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -60,6 +62,26 @@ public class RequestService {
         Role role = actor.getRole();
         return requests.search(role == Role.COORDINATOR, role == Role.FAMILY, role == Role.VOLUNTEER,
                 actor.getId(), status, pattern, pageable).map(this::summary);
+    }
+
+    /** Presents recent requests and status totals within the account's existing access rules. */
+    public Dashboard dashboard(String username) {
+        Account actor = accounts.activeAccount(username);
+        boolean coordinator = actor.getRole() == Role.COORDINATOR;
+        boolean family = actor.getRole() == Role.FAMILY;
+        boolean volunteer = actor.getRole() == Role.VOLUNTEER;
+        var counts = new EnumMap<RequestStatus, Long>(RequestStatus.class);
+        requests.countVisibleByStatus(coordinator, family, volunteer, actor.getId())
+                .forEach(row -> counts.put(row.getStatus(), row.getTotal()));
+        List<StatusCount> cards = Arrays.stream(RequestStatus.values())
+                .filter(status -> !volunteer || status == APPROVED || status == IN_PROGRESS || status == COMPLETED)
+                .map(status -> new StatusCount(status, counts.getOrDefault(status, 0L)))
+                .toList();
+        List<Summary> recent = requests.findRecentVisible(
+                coordinator, family, volunteer, actor.getId(), PageRequest.of(0, 4))
+                .stream().map(this::summary).toList();
+        long total = counts.values().stream().mapToLong(Long::longValue).sum();
+        return new Dashboard(cards, recent, total);
     }
 
     /** Loads the request, its positions and its history after checking visibility. */

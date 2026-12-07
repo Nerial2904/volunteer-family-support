@@ -2,6 +2,9 @@ package ua.edu.ldubgd.support.web;
 
 import jakarta.validation.Valid;
 import java.security.Principal;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,11 +26,14 @@ public class RequestPages {
     private final AccountService accounts;
     private final RequestService requests;
     private final CatalogService catalog;
+    private final boolean showApiDocs;
 
-    public RequestPages(AccountService accounts, RequestService requests, CatalogService catalog) {
+    public RequestPages(AccountService accounts, RequestService requests, CatalogService catalog,
+                        @Value("${springdoc.swagger-ui.enabled:true}") boolean showApiDocs) {
         this.accounts = accounts;
         this.requests = requests;
         this.catalog = catalog;
+        this.showApiDocs = showApiDocs;
     }
 
     @ModelAttribute("viewer")
@@ -46,7 +52,14 @@ public class RequestPages {
 
     @GetMapping("/login")
     String login(Principal principal) {
-        return principal == null ? "login" : "redirect:/requests";
+        return principal == null ? "login" : "redirect:/dashboard";
+    }
+
+    @GetMapping("/dashboard")
+    String dashboard(Principal principal, Model model) {
+        model.addAttribute("overview", requests.dashboard(principal.getName()));
+        model.addAttribute("showApiDocs", showApiDocs);
+        return "dashboard";
     }
 
     @GetMapping("/requests")
@@ -249,6 +262,15 @@ public class RequestPages {
         view.setStatus(failure.getStatus());
         view.addObject("status", failure.getStatus().value());
         view.addObject("detail", failure.getMessage());
+        return view;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ModelAndView showDataConflict() {
+        ModelAndView view = new ModelAndView("error");
+        view.setStatus(HttpStatus.CONFLICT);
+        view.addObject("status", HttpStatus.CONFLICT.value());
+        view.addObject("detail", "Зміна конфліктує з наявними даними. Оновіть сторінку й спробуйте ще раз.");
         return view;
     }
 

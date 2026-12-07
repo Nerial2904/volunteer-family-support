@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Кабінет')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="shell page">
+  <section class="dashboard-hero" aria-labelledby="dashboard-title">
+    <div>
+      <h1 id="dashboard-title" th:text="${viewer.role.name() == 'FAMILY' ? 'Кабінет родини' : (viewer.role.name() == 'COORDINATOR' ? 'Кабінет координатора' : 'Кабінет волонтера')}">Кабінет</h1>
+      <p th:switch="${viewer.role.name()}">
+        <span th:case="'FAMILY'">Подайте заявку на допомогу або перевірте її статус.</span>
+        <span th:case="'COORDINATOR'">Перегляньте заявки, що очікують на рішення.</span>
+        <span th:case="'VOLUNTEER'">Знайдіть заявку, яку можете виконати, та перевірте свої поточні заявки.</span>
+      </p>
+    </div>
+    <a class="button dashboard-action" th:if="${viewer.role.name() == 'FAMILY'}" th:href="@{/requests/new}">Створити заявку</a>
+    <a class="button dashboard-action" th:if="${viewer.role.name() == 'COORDINATOR'}" th:href="@{/requests(status=PENDING)}">На перевірці</a>
+    <a class="button dashboard-action" th:if="${viewer.role.name() == 'VOLUNTEER'}" th:href="@{/requests(status=APPROVED)}">Доступні заявки</a>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="statuses-title">
+    <div class="section-heading">
+      <h2 id="statuses-title">Заявки за статусом</h2>
+      <span class="count" th:text="${'Усього: ' + overview.total}"></span>
+    </div>
+    <ul class="metric-grid">
+      <li th:each="metric : ${overview.counts}">
+        <a class="panel metric" th:href="@{/requests(status=${metric.status})}">
+          <span class="metric-label" th:text="${metric.status.label}"></span>
+          <strong th:text="${metric.count}">0</strong>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="recent-title">
+    <div class="section-heading">
+      <h2 id="recent-title">Останні заявки</h2>
+      <a th:href="@{/requests}">Усі заявки</a>
+    </div>
+    <p class="panel empty" th:if="${overview.recent.empty}">Поки що доступних заявок немає.</p>
+    <ul class="result-list" th:unless="${overview.recent.empty}">
+      <th:block th:each="entry : ${overview.recent}">
+        <li th:replace="~{layout :: requestCard(${entry})}"></li>
+      </th:block>
+    </ul>
+  </section>
+  <p class="dashboard-docs" th:if="${showApiDocs}"><a th:href="@{/swagger}">Документація REST API</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
