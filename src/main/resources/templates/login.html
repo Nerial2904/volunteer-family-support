@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Вхід')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="shell page narrow">
+  <section class="panel login-panel">
+    <h1>Вхід до кабінету</h1>
+    <p class="muted">Введіть дані свого облікового запису.</p>
+    <p th:if="${param.error != null}" class="feedback warning" role="alert">Перевірте логін і пароль.</p>
+    <form class="stack" method="post" th:action="@{/login}">
+      <div class="field"><label for="username">Логін</label><input id="username" name="username" autocomplete="username" required autofocus></div>
+      <div class="field"><label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="button" type="submit">Увійти</button>
+    </form>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

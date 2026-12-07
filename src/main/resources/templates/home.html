@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Підтримка родин')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="shell page">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">Поруч, коли потрібна допомога</h1>
+      <p>Волонтерський сервіс для родин військовослужбовців. Подайте заявку на побутову допомогу й стежте за її виконанням в одному місці.</p>
+      <a class="button" th:if="${viewer == null}" th:href="@{/login}">Увійти до кабінету</a>
+      <a class="button" th:if="${viewer != null}" th:href="@{/requests}">Перейти до заявок</a>
+    </div>
+    <div class="hero-flow">
+      <h2>Як це працює</h2>
+      <ol class="flow-list">
+        <li><span class="step-icon" aria-hidden="true">1</span><div><strong>Подайте заявку</strong><p>Оберіть потрібні речі з каталогу.</p></div></li>
+        <li><span class="step-icon" aria-hidden="true">2</span><div><strong>Дочекайтеся рішення</strong><p>Координатор перегляне заявку.</p></div></li>
+        <li><span class="step-icon" aria-hidden="true">3</span><div><strong>Стежте за статусом</strong><p>Волонтер повідомить про виконання в сервісі.</p></div></li>
+      </ol>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

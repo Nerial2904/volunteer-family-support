@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${id == null ? 'Нова позиція' : 'Редагування позиції'})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="shell page narrow">
+  <a class="back" th:href="@{/catalog}">До каталогу</a>
+  <section class="panel">
+    <h1 th:text="${id == null ? 'Нова позиція' : 'Редагування позиції'}"></h1>
+    <form class="stack" method="post" th:action="${id == null} ? @{/catalog/new} : @{/catalog/{id}/edit(id=${id})}" th:object="${form}">
+      <p class="feedback warning" role="alert" th:if="${#fields.hasAnyErrors()}">Перевірте поля форми.</p>
+      <p class="field-error" th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+      <div class="field"><label for="name">Назва позиції</label><input id="name" th:field="*{name}" maxlength="100" required><small class="field-error" th:errors="*{name}"></small></div>
+      <div class="field">
+        <label for="categoryId">Категорія</label>
+        <select id="categoryId" th:field="*{categoryId}" required>
+          <option value="">Оберіть категорію</option>
+          <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option>
+        </select>
+        <small class="field-error" th:errors="*{categoryId}"></small>
+      </div>
+      <div class="field"><label for="unit">Одиниця вимірювання</label><input id="unit" th:field="*{unit}" maxlength="30" required><small class="field-error" th:errors="*{unit}"></small></div>
+      <div class="actions"><button class="button" type="submit">Зберегти</button><a class="button secondary" th:href="@{/catalog}">Скасувати</a></div>
+    </form>
+    <form th:if="${id != null}" class="delete-form" method="post" th:action="@{/catalog/{id}/delete(id=${id})}">
+      <button class="button secondary danger" type="submit">Вилучити з каталогу</button>
+    </form>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

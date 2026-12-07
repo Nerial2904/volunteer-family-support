@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Помилка')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="shell page narrow">
+  <section class="panel">
+    <p class="record-meta" th:if="${status != null}" th:text="${'Помилка ' + status}"></p>
+    <h1 th:text="${status == 404 ? 'Сторінку не знайдено' : (status == 403 ? 'Немає доступу' : 'Не вдалося виконати запит')}">Помилка</h1>
+    <p class="muted" th:if="${detail != null}" th:text="${detail}"></p>
+    <a class="button" th:href="@{/}">На головну</a>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

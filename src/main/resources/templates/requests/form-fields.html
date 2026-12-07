@@ -1,0 +1,13 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="description">
+  <div class="field">
+    <label for="title">Назва заявки</label>
+    <input id="title" th:field="*{title}" maxlength="100" required aria-describedby="title-error">
+    <small class="field-error" id="title-error" th:errors="*{title}"></small>
+  </div>
+  <div class="field">
+    <label for="description">Опис потреби</label>
+    <textarea id="description" th:field="*{description}" maxlength="600" rows="5" required aria-describedby="description-hint description-error"></textarea>
+    <small id="description-hint">Опишіть потрібні речі. У демоверсії використовуйте вигадані дані.</small>
+    <small class="field-error" id="description-error" th:errors="*{description}"></small>
+  </div>
+</th:block>

@@ -9,6 +9,6 @@ public interface SupplyItemRepository extends JpaRepository<SupplyItem, Long> {
     @EntityGraph(attributePaths = "category")
     List<SupplyItem> findAllByOrderByCategoryNameAscNameAsc();
 
-    boolean existsByCategoryIdAndNameIgnoreCase(Long categoryId, String name);
-    boolean existsByCategoryIdAndNameIgnoreCaseAndIdNot(Long categoryId, String name, Long id);
+    boolean existsByCategoryIdAndNormalizedName(Long categoryId, String name);
+    boolean existsByCategoryIdAndNormalizedNameAndIdNot(Long categoryId, String name, Long id);
 }

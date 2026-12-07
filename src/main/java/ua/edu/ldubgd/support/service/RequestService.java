@@ -57,7 +57,9 @@ public class RequestService {
         String pattern = "%" + query.strip().toLowerCase(Locale.ROOT)
                 .replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
         PageRequest pageable = PageRequest.of(page, PAGE_SIZE, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
-        return requests.search(actor.getRole(), actor.getId(), status, pattern, pageable).map(this::summary);
+        Role role = actor.getRole();
+        return requests.search(role == Role.COORDINATOR, role == Role.FAMILY, role == Role.VOLUNTEER,
+                actor.getId(), status, pattern, pageable).map(this::summary);
     }
 
     /** Loads the request, its positions and its history after checking visibility. */

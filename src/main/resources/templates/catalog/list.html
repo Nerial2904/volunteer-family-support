@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Каталог допомоги')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="shell page">
+  <div class="page-title">
+    <div><h1>Каталог допомоги</h1><p class="muted">Позиції, які можна додавати до заявок.</p></div>
+    <a class="button" th:if="${viewer.role.name() == 'COORDINATOR'}" th:href="@{/catalog/new}">Додати позицію</a>
+  </div>
+  <div th:replace="~{layout :: alerts}"></div>
+  <p class="panel empty" th:if="${items.empty}">У каталозі поки немає позицій.</p>
+  <ul class="catalog-grid">
+    <li class="panel" th:each="item : ${items}">
+      <p class="record-meta" th:text="${item.category.name}"></p><h2 th:text="${item.name}"></h2>
+      <p class="muted" th:text="${'Одиниця вимірювання: ' + item.unit}"></p>
+      <a class="button secondary small" th:if="${viewer.role.name() == 'COORDINATOR'}" th:href="@{/catalog/{id}/edit(id=${item.id})}">Редагувати</a>
+    </li>
+  </ul>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

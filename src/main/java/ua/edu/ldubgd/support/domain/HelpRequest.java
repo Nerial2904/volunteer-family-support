@@ -2,6 +2,7 @@ package ua.edu.ldubgd.support.domain;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.Locale;
 
 @Entity
 @Table(name = "help_requests")
@@ -17,6 +18,7 @@ public class HelpRequest {
     private Account volunteer;
 
     private String title;
+    private String searchTitle;
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -35,6 +37,7 @@ public class HelpRequest {
 
     public void revise(String title, String description) {
         this.title = title;
+        this.searchTitle = title.toLowerCase(Locale.ROOT);
         this.description = description;
     }
 

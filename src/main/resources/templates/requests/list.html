@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Заявки')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="shell page">
+  <div class="page-title">
+    <div>
+      <h1 th:text="${viewer.role.name() == 'FAMILY' ? 'Мої заявки' : 'Заявки на допомогу'}">Заявки</h1>
+      <p class="muted" th:switch="${viewer.role.name()}">
+        <span th:case="'FAMILY'">Подавайте заявки та відстежуйте їх виконання.</span>
+        <span th:case="'COORDINATOR'">Перевіряйте нові заявки й переглядайте історію рішень.</span>
+        <span th:case="'VOLUNTEER'">Оберіть доступну заявку або поверніться до тієї, яку вже взяли.</span>
+      </p>
+    </div>
+    <a class="button" th:if="${viewer.role.name() == 'FAMILY'}" th:href="@{/requests/new}">Створити заявку</a>
+  </div>
+  <div th:replace="~{layout :: alerts}"></div>
+  <form class="panel filters" method="get" th:action="@{/requests}">
+    <div class="field"><label for="q">Пошук за назвою</label><input type="search" id="q" name="q" th:value="${q}" maxlength="100" placeholder="Наприклад, плед"></div>
+    <div class="field"><label for="status">Статус</label>
+      <select id="status" name="status">
+        <option value="">Усі статуси</option>
+        <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.label}" th:selected="${status == selectedStatus}"></option>
+      </select>
+    </div>
+    <button class="button secondary" type="submit">Знайти</button>
+    <a class="reset" th:if="${!q.isBlank() || selectedStatus != null}" th:href="@{/requests}">Скинути</a>
+  </form>
+  <p class="count" th:text="${'Знайдено заявок: ' + results.totalElements}">Знайдено заявок</p>
+  <p class="panel empty" th:if="${results.empty}">За цими умовами заявок немає.</p>
+  <ul class="result-list" th:unless="${results.empty}">
+    <li class="panel request-card" th:each="entry : ${results.content}">
+      <div>
+        <p class="record-meta" th:text="${'Заявка №' + entry.id + ' · ' + #temporals.format(entry.createdAt, 'dd.MM.yyyy', 'Europe/Kyiv')}"></p>
+        <h2><a th:href="@{/requests/{id}(id=${entry.id})}" th:text="${entry.title}"></a></h2>
+      </div>
+      <span th:replace="~{layout :: badge(${entry.status})}"></span>
+    </li>
+  </ul>
+  <nav class="pagination" aria-label="Сторінки заявок" th:if="${results.totalPages > 1 || results.number > 0}">
+    <a class="button secondary small" th:if="${results.hasPrevious()}" th:href="@{/requests(page=${results.number - 1},q=${q},status=${selectedStatus})}">Попередня</a>
+    <span th:text="${'Сторінка ' + (results.number + 1)}"></span>
+    <a class="button secondary small" th:if="${results.hasNext()}" th:href="@{/requests(page=${results.number + 1},q=${q},status=${selectedStatus})}">Наступна</a>
+  </nav>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

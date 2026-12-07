@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${request.title})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="shell page">
+  <a class="back" th:href="@{/requests}">Усі заявки</a>
+  <div class="page-title">
+    <div><p class="record-meta" th:text="${'Заявка №' + request.id}"></p><h1 th:text="${request.title}"></h1></div>
+    <span th:replace="~{layout :: badge(${request.status})}"></span>
+  </div>
+  <div th:replace="~{layout :: alerts}"></div>
+  <div class="detail-grid">
+    <div class="stack">
+      <section class="panel">
+        <h2>Опис потреби</h2>
+        <p class="preserve" th:text="${request.description}"></p>
+        <a class="button secondary small" th:if="${request.actions.edit}" th:href="@{/requests/{id}/edit(id=${request.id})}">Редагувати опис</a>
+      </section>
+      <section class="panel">
+        <h2>Потрібні речі</h2>
+        <ul class="item-list">
+          <li th:each="item : ${request.items}">
+            <div><strong th:text="${item.name}"></strong><span class="muted" th:text="${item.quantity + ' ' + item.unit}"></span></div>
+            <form method="post" th:if="${request.actions.edit && request.items.size() > 1}"
+                  th:action="@{/requests/{id}/items/{itemId}/remove(id=${request.id},itemId=${item.id})}">
+              <button class="button secondary small" type="submit" th:attr="aria-label=${'Вилучити ' + item.name}">Вилучити</button>
+            </form>
+          </li>
+        </ul>
+        <form class="compact-form" method="post" th:if="${request.actions.edit}" th:action="@{/requests/{id}/items(id=${request.id})}">
+          <div class="field"><label for="itemId">Позиція з каталогу</label>
+            <select id="itemId" name="itemId" required><option value="">Оберіть позицію</option>
+              <option th:each="item : ${catalog}" th:value="${item.id}" th:text="${item.name}"></option>
+            </select>
+          </div>
+          <div class="field"><label for="quantity">Кількість</label><input id="quantity" name="quantity" type="number" min="1" max="100" value="1" required></div>
+          <button class="button secondary" type="submit">Додати</button>
+        </form>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="panel" th:if="${request.actions.review}">
+        <h2>Рішення координатора</h2>
+        <form class="stack" method="post" th:action="@{/requests/{id}/review(id=${request.id})}">
+          <div class="field"><label for="note">Коментар</label>
+            <textarea id="note" name="note" rows="3" maxlength="300" aria-describedby="review-note"></textarea>
+            <small id="review-note">Для відхилення вкажіть причину.</small>
+          </div>
+          <div class="actions"><button class="button" name="decision" value="APPROVE" type="submit">Погодити</button>
+            <button class="button secondary" name="decision" value="REJECT" type="submit">Відхилити</button></div>
+        </form>
+      </section>
+      <section class="panel" th:if="${request.actions.claim || request.actions.complete}">
+        <h2>Дії волонтера</h2>
+        <form method="post" th:if="${request.actions.claim}" th:action="@{/requests/{id}/claim(id=${request.id})}">
+          <button class="button" type="submit">Взяти в роботу</button>
+        </form>
+        <form method="post" th:if="${request.actions.complete}" th:action="@{/requests/{id}/complete(id=${request.id})}">
+          <button class="button" type="submit">Позначити виконаною</button>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Історія заявки</h2>
+        <ol class="timeline">
+          <li th:each="event : ${request.history}">
+            <strong th:text="${event.status.label}"></strong>
+            <span class="muted" th:text="${event.actorRole + ' · ' + #temporals.format(event.occurredAt, 'dd.MM.yyyy HH:mm', 'Europe/Kyiv')}"></span>
+            <p th:if="${event.note != null}" th:text="${event.note}"></p>
+          </li>
+        </ol>
+      </section>
+      <form method="post" th:if="${request.actions.edit}" th:action="@{/requests/{id}/delete(id=${request.id})}">
+        <button class="button secondary danger" type="submit">Відкликати заявку</button>
+      </form>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

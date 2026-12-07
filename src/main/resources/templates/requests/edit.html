@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Редагування заявки')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="shell page narrow">
+  <a class="back" th:href="@{/requests/{id}(id=${id})}">До заявки</a>
+  <section class="panel">
+    <h1>Редагування заявки</h1>
+    <form method="post" th:action="@{/requests/{id}/edit(id=${id})}" th:object="${form}" class="stack">
+      <p class="feedback warning" role="alert" th:if="${#fields.hasAnyErrors()}">Перевірте поля форми.</p>
+      <div th:replace="~{requests/form-fields :: description}"></div>
+      <div class="actions"><button class="button" type="submit">Зберегти</button><a class="button secondary" th:href="@{/requests/{id}(id=${id})}">Скасувати</a></div>
+    </form>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
