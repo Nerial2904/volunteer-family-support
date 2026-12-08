@@ -8,18 +8,18 @@
 
 ## Запуск через Docker Compose
 
-Потрібен Docker із Compose. Скопіюй `.env.example` до `.env` і задай власні `DB_PASSWORD` та `DEMO_PASSWORD`. Пароль демоакаунтів має містити щонайменше 12 символів і не більше 72 байтів.
+Потрібен Docker із Compose. Скопіюй `.env.example` до `.env`, задай власні `DB_PASSWORD` та `DEMO_PASSWORD` і встанови `APP_PORT=8087`. Пароль демоакаунтів має містити щонайменше 12 символів і не більше 72 байтів.
 
 ```powershell
 Copy-Item .env.example .env
-# Відредагуй .env перед запуском
-docker compose up --build
+# Задай паролі й APP_PORT=8087 у файлі .env
+docker compose up -d --build
 ```
 
-- [Головна сторінка](http://localhost:8080/)
-- [Кабінет](http://localhost:8080/dashboard)
-- [Swagger UI](http://localhost:8080/swagger) після входу
-- [Перевірка стану застосунку](http://localhost:8080/actuator/health)
+- [Головна сторінка](http://127.0.0.1:8087/)
+- [Кабінет](http://127.0.0.1:8087/dashboard)
+- [Swagger UI](http://127.0.0.1:8087/swagger) після входу
+- [Перевірка стану застосунку](http://127.0.0.1:8087/actuator/health)
 
 Якщо змінив `APP_PORT`, використовуй вибраний порт у всіх адресах. Compose відкриває порт застосунку на локальному інтерфейсі комп’ютера.
 
